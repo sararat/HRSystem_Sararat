@@ -9,12 +9,12 @@
         สามารถกรอกแบบประเมิน ดูรายงาน และสรุปผลคะแนนได้ในที่เดียว
       </p>
 
-      <div class="mt-6">
+      <!-- <div class="mt-6">
         <button
           class="bg-blue-500 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors duration-200">
           เริ่มต้นการประเมิน
         </button>
-      </div>
+      </div> -->
     </main>
   </div>
   

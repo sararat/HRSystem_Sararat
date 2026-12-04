@@ -1,28 +1,81 @@
 import express from 'express'
 import bodyParser from 'body-parser'
+import cors from 'cors'
 const app = express()
 const PORT = '3000'
+let users = []; //Array ฐานข้อมูลจำลอง
+let nextId = 1; //ให้ค่าเริ่มต้นของ id = 1
+
 app.use(bodyParser.json())
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true
+}));
 
-app.get ('/', (req,res) => {
-  res.json ({
-    firstname : "ศรารัตน์",
-    lastname : "วรรณแจ่ม",
-    age : 34
-  }) ;
+app.get ('/users', (req,res) => {
+  res.json (users) ;
 });
 
-let users =[]
-app.post('/users',(reg,res)=>{
- const Data = reg.body
- const newUser = {
-    firstname : Data.firstname,
-    lastname : Data.lastname,
-    age : Data.age
- }
- users.push(newUser)
- res.status(201).json({messege : 'User created succesfully',users:newUser})
+// app.post('/users',(req,res)=>{
+//  const Data = req.body
+//  const newUser = {
+//     firstname : Data.firstname,
+//     lastname : Data.lastname,
+//     age : Data.age
+//  }
+//  users.push(newUser)
+//  res.status(201).json({messege : 'User created succesfully',users:newUser})
+// });
+
+app.post('/signup',(req,res)=>{
+  const { username,
+          password, 
+          email} = req.body;
+  if (!username || !password || !email) {
+    return res.status(400).json({
+      message : 'All fileds are required' });
+  }
+    const newUser = {
+    id : nextId++, username , password, email 
+  };
+  users.push(newUser)
+  res.status(200).json({messege : 'User Signup succesfully'})
 });
+
+app.put('/users/:id',(req,res)=>{
+    const userId = Number(req.params.id);
+    const userIndex = users.findIndex(
+        user => user.id === userId
+    );
+
+    // ตรวจสอบว่าพบผู้ใช้หรือไม่
+    if (userIndex === -1) {
+        return res.status(404).json({
+            message: 'User not found'
+        });
+    }
+
+    // อัปเดตเฉพาะข้อมูลที่ส่งมา
+    users[userIndex] = {
+        id : users[userIndex].id,
+        username : req.body.username || users[userIndex].username,
+        password : req.body.password || users[userIndex].password,
+        email : req.body.email || users[userIndex].email,
+    };
+
+    res.status(200).json({
+        message: 'User updated successfully',
+        user: users[userIndex]
+    });
+});
+
+  
+
+
+ 
+
+
+
 
 
 app.listen (PORT,()=>{
